@@ -1,0 +1,420 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exemplo Prático | Data Science Essencial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        
+        :root {
+            --bg-gradient: radial-gradient(circle at top left, #1f2933 0, #111827 40%, #020617 100%);
+            --accent: #3b82f6;
+            --accent-soft: rgba(59, 130, 246, 0.12);
+            --accent-strong: #2563eb;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --surface: rgba(15, 23, 42, 0.92);
+            --border-subtle: rgba(148, 163, 184, 0.35);
+        }
+        
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.92));
+            border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+            padding: 1.25rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+        }
+        
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 2.5rem;
+            align-items: center;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 1.02rem;
+            padding: 0.4rem 0;
+            position: relative;
+            letter-spacing: 0.02em;
+            transition: color 0.22s ease, transform 0.16s ease;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(to right, var(--accent), var(--accent-strong));
+            transition: width 0.22s ease;
+        }
+        
+        nav a:hover {
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        nav a.active {
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+        
+        nav a.active::after {
+            width: 100%;
+        }
+        
+        main {
+            flex: 1;
+            padding: 3.2rem 0 3.6rem;
+        }
+        
+        .content-card {
+            background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(8, 17, 32, 0.98));
+            border-radius: 18px;
+            padding: 2.75rem 2.5rem;
+            box-shadow: 0 22px 45px rgba(15, 23, 42, 0.75);
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .content-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.16), transparent 56%);
+            opacity: 0.9;
+            pointer-events: none;
+        }
+        
+        .content-card > * {
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            color: #f9fafb;
+            font-size: 2.35rem;
+            margin-bottom: 1.1rem;
+            font-weight: 650;
+            line-height: 1.25;
+            letter-spacing: 0.01em;
+        }
+        
+        h2 {
+            color: #e5e7eb;
+            font-size: 1.45rem;
+            margin: 2.1rem 0 1.1rem;
+            font-weight: 550;
+        }
+        
+        p {
+            margin-bottom: 1.15rem;
+            font-size: 1.03rem;
+            color: var(--text-main);
+            opacity: 0.94;
+        }
+        
+        .scenario {
+            background: linear-gradient(120deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.7));
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.7);
+            padding: 1.6rem 1.75rem;
+            margin: 2rem 0;
+        }
+        
+        .scenario-title {
+            font-weight: 600;
+            color: #e5e7eb;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+        
+        .steps-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            padding: 1.55rem 1.6rem;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.9));
+            box-shadow: 0 18px 35px rgba(15, 23, 42, 0.6);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+        
+        .step:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 22px 48px rgba(15, 23, 42, 0.9);
+            border-color: rgba(148, 163, 184, 0.7);
+        }
+        
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            background: radial-gradient(circle at 30% 0%, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.7));
+            color: #f9fafb;
+            border-radius: 50%;
+            font-weight: 600;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
+        }
+        
+        .step-content h3 {
+            color: #e5e7eb;
+            margin-bottom: 0.5rem;
+            font-size: 1.15rem;
+        }
+        
+        .step-content p {
+            margin-bottom: 0;
+            color: var(--text-main);
+            opacity: 0.9;
+        }
+        
+        .step.support {
+            border-left: 4px solid rgba(148, 163, 184, 0.7);
+        }
+        
+        .step.ds {
+            border-left: 4px solid rgba(59, 130, 246, 0.95);
+            background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.35), rgba(15, 23, 42, 0.98));
+        }
+        
+        .comparison-box {
+            display: flex;
+            justify-content: space-around;
+            margin: 2.5rem 0 2.2rem;
+            flex-wrap: wrap;
+            gap: 1.6rem;
+        }
+        
+        .comparison-item {
+            flex: 1;
+            min-width: 250px;
+            padding: 1.6rem 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.9));
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+        
+        .comparison-item.bi {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.9));
+        }
+        
+        .comparison-item.ds {
+            background: radial-gradient(circle at top center, rgba(37, 99, 235, 0.32), rgba(15, 23, 42, 0.97));
+            border: 2px solid rgba(59, 130, 246, 0.85);
+        }
+        
+        .comparison-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 26px 52px rgba(15, 23, 42, 0.95);
+            border-color: rgba(148, 163, 184, 0.75);
+        }
+        
+        .comparison-item.ds:hover {
+            border-color: rgba(59, 130, 246, 1);
+        }
+        
+        .comparison-title {
+            font-weight: 600;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .comparison-title.bi {
+            color: #9ca3af;
+        }
+        
+        .comparison-title.ds {
+            color: var(--accent);
+        }
+        
+        .comparison-desc {
+            font-size: 1.08rem;
+            margin-bottom: 0.95rem;
+            color: var(--text-main);
+        }
+        
+        .comparison-arrow {
+            font-size: 1.5rem;
+            color: #9ca3af;
+            margin: 0.55rem 0;
+        }
+        
+        footer {
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+            border-top: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 1.6rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.85rem;
+            }
+            
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .content-card {
+                padding: 1.9rem 1.6rem 2rem;
+                border-radius: 16px;
+            }
+            
+            .step {
+                flex-direction: column;
+            }
+            
+            .step-number {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <ul>
+                    <li><a href="index.html">Visão Geral</a></li>
+                    <li><a href="exemplo.html" class="active">Exemplo Prático</a></li>
+                    <li><a href="conclusao.html">Conclusão</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <div class="container">
+            <div class="content-card">
+                <h1>Um exemplo simples</h1>
+                
+                <div class="scenario">
+                    <div class="scenario-title">Cenário:</div>
+                    <p>Uma empresa possui dados históricos de vendas dos últimos 5 anos, incluindo informações sobre produtos, datas, regiões, preços e condições de mercado.</p>
+                </div>
+                
+                <p>Como cada área de dados atuaria neste cenário?</p>
+                
+                <div class="steps-container">
+                    <div class="step support">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Data Warehouse / Data Lake</h3>
+                            <p>Armazenam os dados históricos. O Data Warehouse organiza dados estruturados para análise. O Data Lake armazena dados brutos em diversos formatos.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step support">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Big Data</h3>
+                            <p>Utiliza tecnologias distribuídas para processar grandes volumes e variedades de dados, especialmente quando excedem a capacidade de sistemas tradicionais.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step support">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Business Intelligence</h3>
+                            <p>Cria relatórios e dashboards para análise descritiva e monitoramento quase em tempo real do desempenho das vendas: quais produtos venderam mais, quais regiões tiveram melhor resultado e como os indicadores evoluem.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step ds">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h3>Data Science</h3>
+                            <p>Analisa os padrões históricos usando modelos estatísticos e de machine learning para prever as vendas do próximo mês, identificar fatores que influenciam o desempenho e recomendar estratégias de precificação e estoque.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h2>Comparação direta</h2>
+                
+                <div class="comparison-box">
+                    <div class="comparison-item bi">
+                        <div class="comparison-title bi">Business Intelligence</div>
+                        <div class="comparison-arrow">⬇</div>
+                        <div class="comparison-desc">Foca em análises <strong>descritivas e diagnósticas</strong></div>
+                        <p>Mostra o que aconteceu e o que está acontecendo: "Vendemos 1.000 unidades no último trimestre e estamos acima da meta no mês atual."</p>
+                    </div>
+                    
+                    <div class="comparison-item ds">
+                        <div class="comparison-title ds">Data Science</div>
+                        <div class="comparison-arrow">⬆</div>
+                        <div class="comparison-desc">Avança para análises <strong>preditivas e prescritivas</strong></div>
+                        <p>Prevê cenários e recomenda ações: "Provavelmente venderemos 1.200 unidades no próximo trimestre; para aumentar esse número, devemos ajustar preço e estoque por região."</p>
+                    </div>
+                </div>
+                
+                <p>Enquanto o BI foca principalmente em análises descritivas e diagnósticas, a Data Science avança para análises preditivas e prescritivas.</p>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>Site educacional sobre a importância da Data Science | Conteúdo acadêmico</p>
+        </div>
+    </footer>
+</body>
+</html>

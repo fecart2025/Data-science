@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visão Geral | Data Science Essencial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        
+        :root {
+            --bg-gradient: radial-gradient(circle at top left, #1f2933 0, #111827 40%, #020617 100%);
+            --accent: #3b82f6;
+            --accent-soft: rgba(59, 130, 246, 0.12);
+            --accent-strong: #2563eb;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --surface: rgba(15, 23, 42, 0.92);
+            --border-subtle: rgba(148, 163, 184, 0.35);
+        }
+        
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.92));
+            border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+            padding: 1.25rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+        }
+        
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 2.5rem;
+            align-items: center;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 1.02rem;
+            padding: 0.4rem 0;
+            position: relative;
+            letter-spacing: 0.02em;
+            transition: color 0.22s ease, transform 0.16s ease;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(to right, var(--accent), var(--accent-strong));
+            transition: width 0.22s ease;
+        }
+        
+        nav a:hover {
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        nav a.active {
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+        
+        nav a.active::after {
+            width: 100%;
+        }
+        
+        main {
+            flex: 1;
+            padding: 3.2rem 0 3.6rem;
+        }
+        
+        .content-card {
+            background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(8, 17, 32, 0.98));
+            border-radius: 18px;
+            padding: 2.75rem 2.5rem;
+            box-shadow: 0 22px 45px rgba(15, 23, 42, 0.75);
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .content-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.16), transparent 56%);
+            opacity: 0.9;
+            pointer-events: none;
+        }
+        
+        .content-card > * {
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            color: #f9fafb;
+            font-size: 2.35rem;
+            margin-bottom: 1.1rem;
+            font-weight: 650;
+            line-height: 1.25;
+            letter-spacing: 0.01em;
+        }
+        
+        h2 {
+            color: #e5e7eb;
+            font-size: 1.45rem;
+            margin: 2.1rem 0 1.1rem;
+            font-weight: 550;
+        }
+        
+        p {
+            margin-bottom: 1.15rem;
+            font-size: 1.03rem;
+            color: var(--text-main);
+            opacity: 0.94;
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.7));
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.7);
+            padding: 1.6rem 1.75rem;
+            margin: 2rem 0;
+            font-size: 1.18rem;
+            color: #e5edff;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .highlight::before {
+            content: '';
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: 2px solid rgba(59, 130, 246, 0.9);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+            flex-shrink: 0;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.6rem;
+            margin: 2.2rem 0;
+        }
+        
+        .pipeline {
+            margin: 2.4rem 0 0.4rem;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+        
+        .pipeline-step {
+            text-align: center;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+        
+        .pipeline-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            margin: 0 auto 0.4rem;
+            border: 2px solid rgba(148, 163, 184, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #e5e7eb;
+            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.85));
+        }
+        
+        .pipeline-circle.ds {
+            border-color: rgba(59, 130, 246, 0.95);
+            background: radial-gradient(circle at top, rgba(37, 99, 235, 0.55), rgba(15, 23, 42, 0.98));
+        }
+        
+        .pipeline-label-strong {
+            display: block;
+            color: #e5e7eb;
+            font-weight: 500;
+            margin-bottom: 0.15rem;
+        }
+        
+        .pipeline-connector {
+            grid-column: 1 / -1;
+            height: 2px;
+            margin: 0.4rem 0 0;
+            background: linear-gradient(to right, rgba(148, 163, 184, 0.4), rgba(59, 130, 246, 0.9));
+            border-radius: 999px;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+            gap: 2.2rem;
+            align-items: center;
+            margin: 1.8rem 0 2.4rem;
+        }
+        
+        .hero-text p {
+            margin-bottom: 0.7rem;
+        }
+        
+        .hero-list {
+            list-style: none;
+            margin-top: 0.8rem;
+        }
+        
+        .hero-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.45rem;
+            font-size: 0.98rem;
+            color: var(--text-muted);
+        }
+        
+        .hero-badge {
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0%, var(--accent), var(--accent-strong));
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+            flex-shrink: 0;
+        }
+        
+        .hero-image {
+            position: relative;
+        }
+        
+        .hero-image img {
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            border-radius: 18px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            box-shadow: 0 22px 45px rgba(15, 23, 42, 0.9);
+        }
+        
+        .hero-image::after {
+            content: "Visão de alto nível";
+            position: absolute;
+            bottom: 14px;
+            left: 16px;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            backdrop-filter: blur(10px);
+        }
+        
+        .comparison-item {
+            padding: 1.45rem 1.5rem;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.9));
+            box-shadow: 0 16px 30px rgba(15, 23, 42, 0.55);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+        
+        .comparison-item.support {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.88));
+        }
+        
+        .comparison-item.ds {
+            background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.32), rgba(15, 23, 42, 0.95));
+            border-color: rgba(59, 130, 246, 0.85);
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.45);
+        }
+        
+        .comparison-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 50px rgba(15, 23, 42, 0.9);
+            border-color: rgba(148, 163, 184, 0.7);
+        }
+        
+        .comparison-item.ds:hover {
+            border-color: rgba(59, 130, 246, 1);
+        }
+        
+        .item-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #e5e7eb;
+            letter-spacing: 0.02em;
+        }
+        
+        .item-title.ds {
+            color: var(--accent);
+        }
+        
+        footer {
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+            border-top: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 1.6rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.85rem;
+            }
+            
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .content-card {
+                padding: 1.9rem 1.6rem 2rem;
+                border-radius: 16px;
+            }
+            
+            .comparison-grid {
+                gap: 1.2rem;
+            }
+            
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 1.4rem;
+            }
+            
+            .pipeline {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                row-gap: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <ul>
+                    <li><a href="index.html" class="active">Visão Geral</a></li>
+                    <li><a href="exemplo.html">Exemplo Prático</a></li>
+                    <li><a href="simulador.html">Simulador</a></li>
+                    <li><a href="conclusao.html">Conclusão</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <div class="container">
+            <div class="content-card">
+                <h1>Por que Data Science é central na análise de dados</h1>
+                
+                <p>No ecossistema atual de dados, existem diversas áreas que desempenham papéis específicos. Big Data, Data Warehouse, Data Lake e Business Intelligence (BI) são responsáveis pelas etapas fundamentais de armazenamento, processamento e visualização de informações.</p>
+                
+                <div class="hero-grid">
+                    <div class="hero-text">
+                        <p>Visualmente, podemos imaginar um fluxo onde:</p>
+                        <ul class="hero-list">
+                            <li><span class="hero-badge"></span> Big Data e Data Lake recebem grandes volumes de dados.</li>
+                            <li><span class="hero-badge"></span> Data Warehouse organiza essas informações para consulta.</li>
+                            <li><span class="hero-badge"></span> Business Intelligence mostra o que aconteceu no passado.</li>
+                            <li><span class="hero-badge"></span> Data Science conecta tudo isso para gerar previsões e decisões.</li>
+                        </ul>
+                    </div>
+                    <div class="hero-image">
+                        <img src="https://images.pexels.com/photos/1181467/pexels-photo-1181467.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Painel moderno com gráficos em tela escura">
+                    </div>
+                </div>
+                
+                <p>Enquanto essas áreas fornecem a infraestrutura necessária, a Data Science vai além. Ela utiliza os dados preparados pelas demais áreas para gerar conhecimento estratégico, previsões e decisões orientadas por evidências.</p>
+                
+                <div class="highlight">
+                    Infraestrutura organiza dados. Data Science gera valor.
+                </div>
+                
+                <h2>Funções de cada área</h2>
+                
+                <div class="comparison-grid">
+                    <div class="comparison-item support">
+                        <div class="item-title">Big Data</div>
+                        <p>Processamento de grandes volumes de dados estruturados e não estruturados.</p>
+                    </div>
+                    
+                    <div class="comparison-item support">
+                        <div class="item-title">Data Warehouse</div>
+                        <p>Armazenamento estruturado e organizado de dados históricos para consulta e análise.</p>
+                    </div>
+                    
+                    <div class="comparison-item support">
+                        <div class="item-title">Data Lake</div>
+                        <p>Repositório centralizado que armazena dados em seu formato bruto, sem estrutura pré-definida.</p>
+                    </div>
+                    
+                    <div class="comparison-item support">
+                        <div class="item-title">Business Intelligence</div>
+                        <p>Visualização e relatórios sobre dados históricos para entendimento do passado.</p>
+                    </div>
+                    
+                    <div class="comparison-item ds">
+                        <div class="item-title ds">Data Science</div>
+                        <p>Análise estatística e preditiva para entender padrões, prever resultados e tomar decisões futuras.</p>
+                    </div>
+                </div>
+                
+                <div class="pipeline">
+                    <div class="pipeline-step">
+                        <div class="pipeline-circle">BD</div>
+                        <span class="pipeline-label-strong">Big Data</span>
+                        <span>Processa grandes volumes</span>
+                    </div>
+                    <div class="pipeline-step">
+                        <div class="pipeline-circle">DW</div>
+                        <span class="pipeline-label-strong">Data Warehouse</span>
+                        <span>Organiza o histórico</span>
+                    </div>
+                    <div class="pipeline-step">
+                        <div class="pipeline-circle">BI</div>
+                        <span class="pipeline-label-strong">BI</span>
+                        <span>Mostra o passado</span>
+                    </div>
+                    <div class="pipeline-step">
+                        <div class="pipeline-circle ds">DS</div>
+                        <span class="pipeline-label-strong">Data Science</span>
+                        <span>Prevê e recomenda ações</span>
+                    </div>
+                    <div class="pipeline-connector"></div>
+                </div>
+                
+                <p>A Data Science se destaca por utilizar técnicas como estatística, machine learning e programação para extrair insights que vão além da mera descrição do que já aconteceu.</p>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>Site educacional sobre a importância da Data Science | Conteúdo acadêmico</p>
+        </div>
+    </footer>
+</body>
+</html>

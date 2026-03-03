@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador | Data Science Essencial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        
+        :root {
+            --bg-gradient: radial-gradient(circle at top left, #1f2933 0, #111827 40%, #020617 100%);
+            --accent: #3b82f6;
+            --accent-soft: rgba(59, 130, 246, 0.12);
+            --accent-strong: #2563eb;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --surface: rgba(15, 23, 42, 0.92);
+            --border-subtle: rgba(148, 163, 184, 0.35);
+        }
+        
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.92));
+            border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+            padding: 1.25rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+        }
+        
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 2.5rem;
+            align-items: center;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 1.02rem;
+            padding: 0.4rem 0;
+            position: relative;
+            letter-spacing: 0.02em;
+            transition: color 0.22s ease, transform 0.16s ease;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(to right, var(--accent), var(--accent-strong));
+            transition: width 0.22s ease;
+        }
+        
+        nav a:hover {
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        nav a.active {
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+        
+        nav a.active::after {
+            width: 100%;
+        }
+        
+        main {
+            flex: 1;
+            padding: 3.2rem 0 3.6rem;
+        }
+        
+        .content-card {
+            background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(8, 17, 32, 0.98));
+            border-radius: 18px;
+            padding: 2.75rem 2.5rem;
+            box-shadow: 0 22px 45px rgba(15, 23, 42, 0.75);
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .content-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.16), transparent 56%);
+            opacity: 0.9;
+            pointer-events: none;
+        }
+        
+        .content-card > * {
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            color: #f9fafb;
+            font-size: 2.35rem;
+            margin-bottom: 1.1rem;
+            font-weight: 650;
+            line-height: 1.25;
+            letter-spacing: 0.01em;
+        }
+        
+        h2 {
+            color: #e5e7eb;
+            font-size: 1.45rem;
+            margin: 2.1rem 0 1.1rem;
+            font-weight: 550;
+        }
+        
+        p {
+            margin-bottom: 1.15rem;
+            font-size: 1.03rem;
+            color: var(--text-main);
+            opacity: 0.94;
+        }
+        
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            gap: 2rem;
+            margin-top: 1.8rem;
+        }
+        
+        .panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.9));
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            padding: 1.8rem 1.6rem;
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.7);
+        }
+        
+        .panel-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .panel-title span {
+            color: var(--accent);
+        }
+        
+        label {
+            display: block;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+        }
+        
+        select,
+        input[type="number"],
+        input[type="range"] {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text-main);
+            padding: 0.55rem 0.7rem;
+            font-size: 0.95rem;
+            margin-bottom: 0.9rem;
+            outline: none;
+        }
+        
+        input[type="range"] {
+            padding: 0;
+            height: 6px;
+            border-radius: 999px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 0%, var(--accent), var(--accent-strong));
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.35);
+            cursor: pointer;
+        }
+        
+        .inline-value {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+        }
+        
+        .btn-simulate {
+            width: 100%;
+            margin-top: 0.4rem;
+            padding: 0.65rem 0.9rem;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(to right, var(--accent), var(--accent-strong));
+            color: #f9fafb;
+            font-weight: 600;
+            font-size: 0.98rem;
+            cursor: pointer;
+            box-shadow: 0 18px 35px rgba(37, 99, 235, 0.6);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        }
+        
+        .btn-simulate:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+            box-shadow: 0 22px 45px rgba(37, 99, 235, 0.8);
+        }
+        
+        .variables-list {
+            list-style: none;
+            margin-top: 0.8rem;
+        }
+        
+        .variables-list li {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+        
+        .variables-list code {
+            color: #e5edff;
+        }
+        
+        .result-main {
+            font-size: 1.6rem;
+            font-weight: 650;
+            margin-bottom: 0.6rem;
+        }
+        
+        .result-main span {
+            color: var(--accent);
+        }
+        
+        .result-detail {
+            font-size: 0.98rem;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+        
+        .chart-container {
+            margin-top: 1.4rem;
+            padding: 1.1rem 1.2rem 0.9rem;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.92));
+        }
+        
+        .chart-title {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 0.7rem;
+        }
+        
+        .chart-wrapper {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            column-gap: 0.75rem;
+            align-items: flex-end;
+        }
+        
+        .chart-y-axis {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 170px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        
+        .chart-y-axis span:first-child {
+            transform: translateY(4px);
+        }
+        
+        .chart-area {
+            position: relative;
+            height: 170px;
+            display: flex;
+            align-items: flex-end;
+            gap: 2.2rem;
+            padding: 0.2rem 0.8rem 0;
+            background-image: linear-gradient(to top, rgba(31, 41, 55, 0.7), rgba(15, 23, 42, 0.9));
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .chart-area::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: repeating-linear-gradient(
+                to top,
+                rgba(55, 65, 81, 0.45),
+                rgba(55, 65, 81, 0.45) 1px,
+                transparent 1px,
+                transparent 28px
+            );
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        .chart-column-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 80px;
+            z-index: 1;
+        }
+        
+        .chart-value {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+        
+        .chart-column {
+            width: 32px;
+            height: 140px;
+            border-radius: 999px 999px 6px 6px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.9);
+        }
+        
+        .chart-fill {
+            width: 100%;
+            height: 0;
+            transition: height 0.35s ease;
+        }
+        
+        .chart-fill.base {
+            background: linear-gradient(to top, rgba(148, 163, 184, 0.98), rgba(75, 85, 99, 0.98));
+        }
+        
+        .chart-fill.pred {
+            background: linear-gradient(to top, var(--accent), var(--accent-strong));
+        }
+        
+        .chart-label {
+            margin-top: 0.45rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        
+        footer {
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+            border-top: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 1.6rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+                gap: 0.85rem;
+            }
+            
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .content-card {
+                padding: 1.9rem 1.6rem 2rem;
+                border-radius: 16px;
+            }
+            
+            .simulator-grid {
+                grid-template-columns: 1fr;
+                gap: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <ul>
+                    <li><a href="index.html">Visão Geral</a></li>
+                    <li><a href="exemplo.html">Exemplo Prático</a></li>
+                    <li><a href="simulador.html" class="active">Simulador</a></li>
+                    <li><a href="conclusao.html">Conclusão</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <div class="container">
+            <div class="content-card">
+                <h1>Simulador do exemplo prático</h1>
+                <p>Use este simulador simples para visualizar como a Data Science poderia estimar vendas futuras com base em dados históricos do exemplo prático.</p>
+                
+                <div class="simulator-grid">
+                    <div class="panel">
+                        <div class="panel-title">1. Defina as <span>variáveis de entrada</span></div>
+                        
+                        <label for="mes">Mês de referência (histórico)</label>
+                        <select id="mes">
+                            <option value="180" data-mes="Jan">Jan - 180 unidades</option>
+                            <option value="220" data-mes="Fev">Fev - 220 unidades</option>
+                            <option value="260" data-mes="Mar">Mar - 260 unidades</option>
+                            <option value="310" data-mes="Mar-B-sudeste">Mar (Produto B - Sudeste) - 310 unidades</option>
+                        </select>
+                        
+                        <label for="investimento">Variação no investimento em marketing (%)</label>
+                        <input type="range" id="investimento" min="-50" max="100" value="20">
+                        <div class="inline-value">
+                            Atual: <span id="investimentoValor">20</span>%
+                        </div>
+                        
+                        <label for="preco">Ajuste de preço médio (%)</label>
+                        <input type="range" id="preco" min="-50" max="50" value="0">
+                        <div class="inline-value">
+                            Atual: <span id="precoValor">0</span>%
+                        </div>
+                        
+                        <label for="estoque">Limite de estoque disponível (unidades)</label>
+                        <input type="number" id="estoque" value="400" min="0" max="10000">
+                        
+                        <button class="btn-simulate" id="btnSimular">Simular previsão de vendas</button>
+                    </div>
+                    
+                    <div class="panel" id="painelResultado">
+                        <div class="panel-title">2. Saída da <span>simulação</span></div>
+                        <div class="result-main" id="resultadoTitulo">
+                            Escolha os parâmetros e clique em <span>simular</span>.
+                        </div>
+                        <p class="result-detail" id="resultadoDetalhe1"></p>
+                        <p class="result-detail" id="resultadoDetalhe2"></p>
+                        <p class="result-detail" id="resultadoDetalhe3"></p>
+                        <div class="chart-container">
+                            <div class="chart-title">Vendas (histórico x previsão) em unidades</div>
+                            <div class="chart-wrapper">
+                                <div class="chart-y-axis">
+                                    <span id="eixoMax">0</span>
+                                    <span id="eixoMeio">0</span>
+                                    <span>0</span>
+                                </div>
+                                <div class="chart-area">
+                                    <div class="chart-column-wrapper">
+                                        <div class="chart-value" id="valorBase">0</div>
+                                        <div class="chart-column">
+                                            <div class="chart-fill base" id="barBase"></div>
+                                        </div>
+                                        <div class="chart-label">Histórico</div>
+                                    </div>
+                                    <div class="chart-column-wrapper">
+                                        <div class="chart-value" id="valorPred">0</div>
+                                        <div class="chart-column">
+                                            <div class="chart-fill pred" id="barPred"></div>
+                                        </div>
+                                        <div class="chart-label">Previsão</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>Site educacional sobre a importância da Data Science | Simulador didático</p>
+        </div>
+    </footer>
+    
+    <script>
+        const mesSelect = document.getElementById('mes');
+        const investimentoRange = document.getElementById('investimento');
+        const precoRange = document.getElementById('preco');
+        const investimentoValor = document.getElementById('investimentoValor');
+        const precoValor = document.getElementById('precoValor');
+        const estoqueInput = document.getElementById('estoque');
+        const btnSimular = document.getElementById('btnSimular');
+        
+        const resultadoTitulo = document.getElementById('resultadoTitulo');
+        const resultadoDetalhe1 = document.getElementById('resultadoDetalhe1');
+        const resultadoDetalhe2 = document.getElementById('resultadoDetalhe2');
+        const resultadoDetalhe3 = document.getElementById('resultadoDetalhe3');
+        const barBase = document.getElementById('barBase');
+        const barPred = document.getElementById('barPred');
+        const valorBase = document.getElementById('valorBase');
+        const valorPred = document.getElementById('valorPred');
+        const eixoMax = document.getElementById('eixoMax');
+        const eixoMeio = document.getElementById('eixoMeio');
+        
+        investimentoRange.addEventListener('input', () => {
+            investimentoValor.textContent = investimentoRange.value;
+        });
+        
+        precoRange.addEventListener('input', () => {
+            precoValor.textContent = precoRange.value;
+        });
+        
+        btnSimular.addEventListener('click', () => {
+            const vendasHistoricas = parseFloat(mesSelect.value);
+            const mesTexto = mesSelect.options[mesSelect.selectedIndex].dataset.mes || '';
+            const varInvest = parseFloat(investimentoRange.value); // %
+            const ajustePreco = parseFloat(precoRange.value); // %
+            const limiteEstoque = parseFloat(estoqueInput.value) || 0;
+            
+            // Modelo didático baseado nas regras:
+            // - Cada +10% em marketing aumenta vendas em +5%
+            // - Cada +10% no preço reduz vendas em -8% (e -10% aumenta em +8%)
+            const fatorInvest = 1 + (varInvest / 10) * 0.05;
+            const fatorPreco = 1 - (ajustePreco / 10) * 0.08;
+            
+            let previsao = vendasHistoricas * fatorInvest * fatorPreco;
+            
+            let motivoEstoque = '';
+            if (limiteEstoque > 0 && previsao > limiteEstoque) {
+                previsao = limiteEstoque;
+                motivoEstoque = ' (limitado pelo estoque disponível)';
+            }
+            
+            const previsaoArredondada = Math.max(0, Math.round(previsao));
+            
+            resultadoTitulo.innerHTML = 'Previsão de vendas: <span>' + previsaoArredondada + ' unidades</span>' + motivoEstoque;
+            resultadoDetalhe1.textContent = 'Base histórica escolhida: ' + vendasHistoricas + ' unidades (' + mesTexto + ').';
+            resultadoDetalhe2.textContent = 'Impacto simulado: +' + varInvest + '% em marketing e ' + ajustePreco + '% no preço.';
+            resultadoDetalhe3.textContent = 'Esse tipo de raciocínio é típico de modelos simples de Data Science, combinando variáveis de negócio para gerar cenários.';
+            
+            // Atualiza gráfico (alturas proporcionais até 140px)
+            const maxValor = Math.max(vendasHistoricas, previsaoArredondada, 1);
+            const alturaMaxPx = 140;
+            const alturaBasePx = Math.max(4, Math.round((vendasHistoricas / maxValor) * alturaMaxPx));
+            const alturaPredPx = Math.max(4, Math.round((previsaoArredondada / maxValor) * alturaMaxPx));
+            barBase.style.height = alturaBasePx + 'px';
+            barPred.style.height = alturaPredPx + 'px';
+            valorBase.textContent = vendasHistoricas;
+            valorPred.textContent = previsaoArredondada;
+            eixoMax.textContent = maxValor;
+            eixoMeio.textContent = Math.round(maxValor / 2);
+        });
+    </script>
+</body>
+</html>
+
